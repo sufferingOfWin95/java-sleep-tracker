@@ -11,6 +11,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SleepLogLoaderTest {
     private final SleepLogLoader loader = new SleepLogLoader();
@@ -34,5 +35,31 @@ class SleepLogLoaderTest {
     @Test
     void shouldThrowWhenFileNotFound() {
         assertThrows(IOException.class, () -> loader.load(tempDir.resolve("missing.txt").toString()));
+    }
+
+    @Test
+    void shouldReportLineNumberWhenFieldIsMissing() throws IOException {
+        assertFormatError("01.10.25 22:15;02.10.25 08:00;GOOD\n02.10.25 23:00;03.10.25 08:00\n", "строке 2");
+    }
+
+    @Test
+    void shouldReportLineNumberWhenDateIsInvalid() throws IOException {
+        assertFormatError("вчера;02.10.25 08:00;GOOD\n", "строке 1");
+    }
+
+    @Test
+    void shouldReportLineNumberWhenQualityIsUnknown() throws IOException {
+        assertFormatError("01.10.25 22:15;02.10.25 08:00;SUPER\n", "строке 1");
+    }
+
+    private void assertFormatError(String content, String expectedText) throws IOException {
+        Path file = tempDir.resolve("broken.txt");
+        Files.writeString(file, content);
+
+        SleepLogFormatException exception = assertThrows(
+                SleepLogFormatException.class,
+                () -> loader.load(file.toString())
+        );
+        assertTrue(exception.getMessage().contains(expectedText));
     }
 }

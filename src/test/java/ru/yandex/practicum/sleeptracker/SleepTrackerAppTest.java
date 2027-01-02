@@ -44,6 +44,16 @@ class SleepTrackerAppTest {
     }
 
     @Test
+    void shouldPrintErrorWhenLogIsBroken() throws IOException {
+        Path file = tempDir.resolve("broken.txt");
+        Files.writeString(file, "01.10.25 22:15;02.10.25 08:00\n");
+
+        SleepTrackerApp.main(new String[]{file.toString()});
+
+        assertTrue(output.toString(StandardCharsets.UTF_8).contains("Ошибка в строке 1"));
+    }
+
+    @Test
     void shouldAskForFileWhenNoArguments() {
         SleepTrackerApp.main(new String[0]);
 

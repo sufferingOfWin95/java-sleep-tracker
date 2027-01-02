@@ -34,6 +34,8 @@ public class SleepTrackerApp {
             FUNCTIONS.stream()
                     .map(function -> function.apply(sessions))
                     .forEach(System.out::println);
+        } catch (SleepLogFormatException e) {
+            System.out.println(e.getMessage());
         } catch (IOException e) {
             System.out.println("Не удалось прочитать файл: " + args[0]);
         }

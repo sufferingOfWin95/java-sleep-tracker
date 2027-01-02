@@ -81,6 +81,16 @@ class SleeplessNightsFunctionTest {
     }
 
     @Test
+    void shouldNotCountNightWhenLastSessionEndsAtMidnight() {
+        List<SleepingSession> sessions = List.of(
+                session("2025-10-01T21:00", "2025-10-02T06:00"),
+                session("2025-10-02T23:00", "2025-10-03T00:00")
+        );
+
+        assertEquals(0L, function.apply(sessions).getValue());
+    }
+
+    @Test
     void shouldReturnZeroWhenNoSessions() {
         assertEquals(0L, function.apply(List.of()).getValue());
     }

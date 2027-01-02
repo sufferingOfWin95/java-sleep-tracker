@@ -21,7 +21,7 @@ public class SleeplessNightsFunction implements Function<List<SleepingSession>, 
         }
 
         LocalDate firstNight = findFirstNight(sessions.get(0).getStart());
-        LocalDate lastNight = sessions.get(sessions.size() - 1).getEnd().toLocalDate();
+        LocalDate lastNight = findLastNight(sessions.get(sessions.size() - 1).getEnd());
 
         Set<LocalDate> nightsWithSleep = sessions.stream()
                 .flatMap(session -> session.getNights().stream())
@@ -37,5 +37,11 @@ public class SleeplessNightsFunction implements Function<List<SleepingSession>, 
     private LocalDate findFirstNight(LocalDateTime firstStart) {
         LocalDate date = firstStart.toLocalDate();
         return firstStart.toLocalTime().isBefore(LocalTime.NOON) ? date : date.plusDays(1);
+    }
+
+    // Проснулся ровно в полночь — новая ночь ещё не началась, последней считаем предыдущую
+    private LocalDate findLastNight(LocalDateTime lastEnd) {
+        LocalDate date = lastEnd.toLocalDate();
+        return lastEnd.toLocalTime().equals(LocalTime.MIDNIGHT) ? date.minusDays(1) : date;
     }
 }
